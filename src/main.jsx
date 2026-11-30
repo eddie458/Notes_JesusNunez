@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import DOMPurify from 'dompurify'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
@@ -22,6 +22,7 @@ import { FormattableCode, FormattableCodeBlock } from './code-formatting'
 import { AlignedTaskItem, FontSize, NoteImage, isImageSource, prepareNoteImage, readableNoteColor } from './editor-extensions'
 import { CategoryDialog, MoveNoteDialog, WorkspaceDialog, WorkspaceSwitcher } from './workspaces'
 import { useChecklistAlignment } from './useChecklistAlignment'
+import { useNoteDraft } from './useNoteDraft'
 import './styles.css'
 
 const NOTE_COLORS = [
@@ -272,6 +273,10 @@ function NotesApp({ user, onLogout }) {
   const [movingNote, setMovingNote] = useState(null)
   const [categoryDialog, setCategoryDialog] = useState(false)
   const [notice, setNotice] = useState(null)
+  const autosaveKey = `paper-notes-autosave-${user.id}`
+  const [autosave, setAutosave] = useState(() => {
+    try { return localStorage.getItem(autosaveKey) !== 'off' } catch { return true }
+  })
   const workspace = workspaces.find(item => String(item.id) === String(workspaceId))
   const activeWorkspaceRef = useRef(workspaceId)
   activeWorkspaceRef.current = workspaceId
@@ -357,24 +362,32 @@ function NotesApp({ user, onLogout }) {
     ? 'Archive'
     : selectedView === 'pinned' ? 'Pinned notes' : selectedView === 'all' ? 'All notes' : categories.find(category => String(category.id) === String(selectedView))?.name || 'Notes'
 
-  async function saveNote(note) {
-    setError('')
+  function changeAutosave(enabled) {
+    setAutosave(enabled)
+    try { localStorage.setItem(autosaveKey, enabled ? 'on' : 'off') } catch { /* Preferences are optional. */ }
+  }
+
+  const saveNote = useCallback(async note => {
     const payload = {
       ...note,
       title: (note.title || '').trim(),
       is_pinned: Boolean(Number(note.is_pinned)),
       is_archived: Boolean(Number(note.is_archived)),
     }
-    try {
-      const saved = payload.id ? await notesApi.update(payload.id, payload) : await notesApi.create(payload)
-      if (String(activeWorkspaceRef.current) !== String(payload.workspace_id)) return true
+    const saved = payload.id ? await notesApi.update(payload.id, payload) : await notesApi.create(payload)
+    if (String(activeWorkspaceRef.current) === String(payload.workspace_id)) {
       setNotes(current => payload.id ? current.map(item => String(item.id) === String(saved.id) ? saved : item) : [saved, ...current])
-      setEditing(null)
-      setMenu(null)
-      return true
+    }
+    return saved
+  }, [])
+
+  async function saveFromCard(note) {
+    setError('')
+    try {
+      await saveNote(note)
+      if (String(activeWorkspaceRef.current) === String(note.workspace_id)) setMenu(null)
     } catch (requestError) {
-      if (String(activeWorkspaceRef.current) === String(payload.workspace_id)) setError(requestError.message)
-      return false
+      if (String(activeWorkspaceRef.current) === String(note.workspace_id)) setError(requestError.message)
     }
   }
 
@@ -390,8 +403,8 @@ function NotesApp({ user, onLogout }) {
     } catch (requestError) { if (String(activeWorkspaceRef.current) === String(originWorkspace)) setError(requestError.message) }
   }
 
-  function togglePin(note) { saveNote({ ...note, is_pinned: !Boolean(Number(note.is_pinned)) }) }
-  function toggleArchive(note) { saveNote({ ...note, is_archived: !Boolean(Number(note.is_archived)) }) }
+  function togglePin(note) { saveFromCard({ ...note, is_pinned: !Boolean(Number(note.is_pinned)) }) }
+  function toggleArchive(note) { saveFromCard({ ...note, is_archived: !Boolean(Number(note.is_archived)) }) }
 
   function addCategory() { setCategoryDialog(true) }
 
@@ -466,7 +479,7 @@ function NotesApp({ user, onLogout }) {
         <footer className="workspace-footer"><span>Made for a clearer mind.</span><span><span className="tiny-accent"/> Your own little corner.</span></footer>
       </div>
     </main>
-    {editing && <NoteEditor key={editing.id || 'new'} note={editing} workspaceName={workspace?.name} categories={categories} onClose={() => setEditing(null)} onSave={saveNote} onDeleteCategory={deleteCategory} saveError={error}/>}
+    {editing && <NoteEditor key={editing.id || 'new'} note={editing} workspaceName={workspace?.name} categories={categories} autosave={autosave} onAutosaveChange={changeAutosave} onClose={() => { setEditing(null); setMenu(null) }} onSave={saveNote} onDeleteCategory={deleteCategory} workspaceError={error}/>}
     {workspaceDialog && <WorkspaceDialog workspace={workspaceDialog.workspace} onClose={() => setWorkspaceDialog(null)} onSubmit={submitWorkspace}/>}
     {movingNote && <MoveNoteDialog note={movingNote} workspaces={workspaces} onClose={() => setMovingNote(null)} onMove={moveNote}/>}
     {categoryDialog && <CategoryDialog workspaceName={workspace?.name} onClose={() => setCategoryDialog(false)} onSubmit={submitCategory}/>}
@@ -530,23 +543,24 @@ function NoteCard({ note, category, onEdit, onPin, onArchive, onDelete, onMove, 
   </article>
 }
 
-function NoteEditor({ note, workspaceName, categories, onClose, onSave, onDeleteCategory, saveError }) {
+function NoteEditor({ note, workspaceName, categories, autosave, onAutosaveChange, onClose, onSave, onDeleteCategory, workspaceError }) {
   const formattingSelectionRef = useRef(null)
   const shellRef = useRef(null)
   const fileRef = useRef(null)
   const contentRef = useRef(null)
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
-  const [draft, setDraft] = useState(note)
-  const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState(null)
   const [imageBusy, setImageBusy] = useState(false)
   const [imageError, setImageError] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  const [deletingCategory, setDeletingCategory] = useState(false)
   const [tableRows, setTableRows] = useState(3)
   const [tableColumns, setTableColumns] = useState(3)
   const [tableColumnWidth, setTableColumnWidth] = useState(160)
   const [tableRowHeight, setTableRowHeight] = useState(56)
+  const paused = imageBusy || deletingCategory
+  const { draft, setDraft, saving, finishing, finishEditing, saveStatus, saveError } = useNoteDraft(note, { autosave, paused, onSave, onClose })
+  const closeRef = useRef(finishEditing)
+  closeRef.current = finishEditing
   const editor = useEditor({
     extensions: [StarterKit.configure({ code: false, codeBlock: false }), FormattableCode, FormattableCodeBlock, TaskList, AlignedTaskItem.configure({ nested: true }), Table.configure({ resizable: true, cellMinWidth: 84 }), TableRow, SizedTableHeader, SizedTableCell, TextStyle, FontSize, Color, FontFamily, Highlight.configure({ multicolor: true }), NoteImage],
     content: note.content,
@@ -571,18 +585,20 @@ function NoteEditor({ note, workspaceName, categories, onClose, onSave, onDelete
   }, [])
   useEffect(() => {
     const key = event => {
-      if (event.key === 'Escape') { event.preventDefault(); if (menu) setMenu(null); else if (!saving && !imageBusy) closeRef.current() }
-      if (event.key === 'Tab') {
-        const controls = [...shellRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled):not([tabindex="-1"]), a[href], [tabindex="0"], [contenteditable="true"]')].filter(element => element.getClientRects().length)
+      if (event.key === 'Escape') { event.preventDefault(); if (menu) setMenu(null); else closeRef.current() }
+      const shell = shellRef.current
+      if (event.key === 'Tab' && shell) {
+        const controls = [...shell.querySelectorAll('button:not(:disabled), input:not(:disabled):not([tabindex="-1"]), a[href], [tabindex="0"], [contenteditable="true"]')].filter(element => element.getClientRects().length)
         const first = controls[0], last = controls[controls.length - 1]
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+        const focused = document.activeElement
+        if (event.shiftKey && (focused === first || !shell.contains(focused))) { event.preventDefault(); last?.focus() }
+        else if (!event.shiftKey && (focused === last || !shell.contains(focused))) { event.preventDefault(); first?.focus() }
       }
-      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !saving && !imageBusy) { event.preventDefault(); shellRef.current.querySelector('[data-save-note]')?.click() }
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); shell?.querySelector('[data-save-note]')?.click() }
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
-  }, [menu, saving, imageBusy])
+  }, [menu])
   if (!editor) return null
 
   const rememberFormattingSelection = () => { formattingSelectionRef.current = editor.state.selection.toJSON() }
@@ -605,11 +621,16 @@ function NoteEditor({ note, workspaceName, categories, onClose, onSave, onDelete
   const button = (label, icon, action, active = false, disabled = false) => <button type="button" aria-label={label} title={label} aria-pressed={active} disabled={disabled} onMouseDown={event => { event.preventDefault(); rememberFormattingSelection() }} onClick={() => { action(); setMenu(null) }} className={`format-button ${active ? 'active' : ''}`}>{icon}</button>
   const toggleMenu = name => { rememberFormattingSelection(); setMenu(current => current === name ? null : name) }
   const trigger = (name, label, icon, text, active = false) => <button type="button" data-menu-trigger aria-label={label} title={label} aria-expanded={menu === name} onMouseDown={event => { event.preventDefault(); rememberFormattingSelection() }} onClick={() => toggleMenu(name)} className={`format-menu-trigger ${menu === name || active ? 'active' : ''}`}>{icon}{text && <span>{text}</span>}<ChevronDown size={12}/></button>
-  async function submit() {
-    if (saving || imageBusy) return
-    setSaving(true)
-    const saved = await onSave({ ...draft, content: editor.getHTML() })
-    if (!saved) setSaving(false)
+  async function removeCategory(category) {
+    setDeletingCategory(true)
+    try {
+      if (await onDeleteCategory(category)) {
+        setDraft(value => String(value.category_id) === String(category.id) ? { ...value, category_id: null } : value)
+        setMenu(null)
+      }
+    } finally {
+      setDeletingCategory(false)
+    }
   }
   function insertImage(attributes) {
     const content = editor.getHTML()
@@ -624,7 +645,7 @@ function NoteEditor({ note, workspaceName, categories, onClose, onSave, onDelete
   async function uploadImage(event) {
     const file = event.target.files?.[0]
     event.target.value = ''
-    if (!file) return
+    if (!file || finishing) return
     setImageBusy(true); setImageError('')
     try { insertImage(await prepareNoteImage(file)) }
     catch (error) { setImageError(error.message || 'This image could not be opened. Please choose another.') }
@@ -724,8 +745,13 @@ function NoteEditor({ note, workspaceName, categories, onClose, onSave, onDelete
   const currentFont = FONT_OPTIONS.find(option => normalizedFont(option.value) === normalizedFont(formatting?.font))?.label || 'Font'
   const ink = readableNoteColor(draft.color)
 
-  return <div className="editor-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving && !imageBusy) onClose() }}><section ref={shellRef} className="note-editor-shell" role="dialog" aria-modal="true" aria-labelledby="note-dialog-title" onMouseDown={event => { if (!event.target.closest('.editor-popover, [data-menu-trigger]')) setMenu(null) }}>
-    <header className="note-editor-header"><div className="editor-heading-icon"><Pencil size={18}/></div><div><h2 id="note-dialog-title">{note.id ? 'A little editing space' : 'A fresh page'}</h2><p>{workspaceName} workspace · {note.id ? 'Give your thoughts a little polish.' : 'Let your thoughts take shape.'}</p></div><button onClick={onClose} className="icon-square" disabled={saving || imageBusy} aria-label="Close note"><X size={20}/></button></header>
+  return <div className="editor-backdrop" role="presentation" onMouseDown={event => {
+    if (event.target === event.currentTarget) {
+      event.preventDefault()
+      setMenu(null)
+    }
+  }}><section ref={shellRef} className="note-editor-shell" role="dialog" aria-modal="true" aria-labelledby="note-dialog-title" onMouseDown={event => { if (!event.target.closest('.editor-popover, [data-menu-trigger]')) setMenu(null) }}>
+    <header className="note-editor-header"><div className="editor-heading-icon"><Pencil size={18}/></div><div><h2 id="note-dialog-title">{note.id ? 'A little editing space' : 'A fresh page'}</h2><p>{workspaceName} workspace · {note.id ? 'Give your thoughts a little polish.' : 'Let your thoughts take shape.'}</p></div><button onClick={() => finishEditing()} className="icon-square" disabled={finishing || paused} aria-label="Close note"><X size={20}/></button></header>
     <div className="format-toolbar" role="toolbar" aria-label="Note formatting">
       <div className="toolbar-group">
         <div className="toolbar-menu">{trigger('font', 'Font', <Type size={16}/>, currentFont)}{menu === 'font' && <div className="editor-popover format-menu font-menu" aria-label="Font options">{FONT_OPTIONS.map(option => <button key={option.label} type="button" style={{ fontFamily: option.value || undefined }} aria-pressed={normalizedFont(formatting?.font) === normalizedFont(option.value)} onMouseDown={event => event.preventDefault()} onClick={() => { applyInlineFormatting(chain => option.value ? chain.setFontFamily(option.value) : chain.unsetFontFamily()); setMenu(null) }}><span>{option.label}</span>{normalizedFont(formatting?.font) === normalizedFont(option.value) && <Check size={13}/>}</button>)}</div>}</div>
@@ -737,20 +763,24 @@ function NoteEditor({ note, workspaceName, categories, onClose, onSave, onDelete
       <span className="toolbar-divider"/><div className="toolbar-group">{button('Bullet list', <List size={17}/>, command(chain => chain.toggleBulletList()), formatting?.bulletList)}{button('Numbered list', <ListOrdered size={17}/>, command(chain => chain.toggleOrderedList()), formatting?.orderedList)}{button('Checklist', <ListChecks size={17}/>, command(chain => chain.toggleTaskList()), formatting?.taskList)}{button('Quote block', <Quote size={16}/>, command(chain => chain.toggleBlockquote()), formatting?.inBlockquote)}{button('Code block', <Code2 size={17}/>, command(chain => chain.toggleCodeBlock()), formatting?.inCodeBlock)}</div>
       <span className="toolbar-divider"/><div className="toolbar-group">
         <div className="toolbar-menu">{trigger('table', 'Table options', <Table2 size={16}/>)}{menu === 'table' && <div className="editor-popover table-menu">{tableActions.length > 0 && <><strong>Edit table</strong><div className="table-action-grid">{tableActions.map(item => <button key={item.action} type="button" className="table-action" disabled={!editor.can()[item.action]()} onMouseDown={event => event.preventDefault()} onClick={() => runTableAction(item.action)}>{item.label}</button>)}</div><strong>Resize current</strong><label>Column px<input type="number" min="84" max="600" value={tableColumnWidth} onChange={event => setTableColumnWidth(event.target.value)}/></label><button type="button" className="table-action" onMouseDown={event => event.preventDefault()} onClick={setCurrentColumnWidth}>Set column width</button><label>Row px<input type="number" min="32" max="400" value={tableRowHeight} onChange={event => setTableRowHeight(event.target.value)}/></label><button type="button" className="table-action" onMouseDown={event => event.preventDefault()} onClick={setCurrentRowHeight}>Set row height</button><small>Drag a column border to resize it.</small><button type="button" className="table-action danger" disabled={!editor.can().deleteTable()} onMouseDown={event => event.preventDefault()} onClick={() => runTableAction('deleteTable')}>Delete table</button><span className="table-menu-divider"/></>}<strong>{tableActions.length ? 'Insert another table' : 'Insert table'}</strong><div className="table-insert-dimensions"><label>Rows<input type="number" min="1" max="12" value={tableRows} onChange={event => setTableRows(event.target.value)}/></label><label>Columns<input type="number" min="1" max="12" value={tableColumns} onChange={event => setTableColumns(event.target.value)}/></label></div><button type="button" onMouseDown={event => event.preventDefault()} onClick={insertTable}>Insert table</button></div>}</div>
-        <div className="toolbar-menu">{trigger('image', 'Add image', <ImagePlus size={17}/>)}{menu === 'image' && <div className="editor-popover image-menu"><strong>A picture belongs here.</strong><p>Add an image from your device or a link.</p><button className="primary-button wide" disabled={imageBusy} onClick={() => fileRef.current.click()}><ImagePlus size={16}/>{imageBusy ? 'Preparing image…' : 'Choose an image'}</button><small>PNG, JPG, WebP · up to 10 MB</small><div className="popover-divider"/><form onSubmit={addImageUrl}><label>Or paste an image link<input type="url" aria-label="Image URL" placeholder="https://…" value={imageUrl} onChange={event => setImageUrl(event.target.value)} required/></label><button className="secondary-button wide" disabled={!imageUrl.trim() || imageBusy}>Insert image</button></form></div>}</div>
+        <div className="toolbar-menu">{trigger('image', 'Add image', <ImagePlus size={17}/>)}{menu === 'image' && <div className="editor-popover image-menu"><strong>A picture belongs here.</strong><p>Add an image from your device or a link.</p><button className="primary-button wide" disabled={imageBusy || finishing} onClick={() => fileRef.current.click()}><ImagePlus size={16}/>{imageBusy ? 'Preparing image…' : 'Choose an image'}</button><small>PNG, JPG, WebP · up to 10 MB</small><div className="popover-divider"/><form onSubmit={addImageUrl}><label>Or paste an image link<input type="url" aria-label="Image URL" placeholder="https://…" value={imageUrl} onChange={event => setImageUrl(event.target.value)} required/></label><button className="secondary-button wide" disabled={!imageUrl.trim() || imageBusy}>Insert image</button></form></div>}</div>
         {button('Clear formatting', <Eraser size={16}/>, command(clearFormatting))}
       </div><div className="toolbar-history">{button('Undo', <Undo2 size={16}/>, () => editor.chain().focus().undo().run(), false, !formatting?.canUndo)}{button('Redo', <Redo2 size={16}/>, () => editor.chain().focus().redo().run(), false, !formatting?.canRedo)}</div>
     </div>
     <input ref={fileRef} type="file" tabIndex={-1} accept="image/png,image/jpeg,image/webp" aria-label="Upload note image" className="visually-hidden" onChange={uploadImage}/>
-    {(imageError || saveError) && <div className="editor-error error-banner" role="alert">{imageError || saveError}{imageError && <button aria-label="Dismiss image error" onClick={() => setImageError('')}><X size={15}/></button>}</div>}
+    {(imageError || saveError || workspaceError) && <div className="editor-error error-banner" role="alert">{imageError || saveError || workspaceError}{imageError && <button aria-label="Dismiss image error" onClick={() => setImageError('')}><X size={15}/></button>}</div>}
     {imageBusy && <p className="image-status" role="status">Preparing your image…</p>}
     <div className="note-editor-body" style={{ background: draft.color || COLORS[0], '--note-color': draft.color || COLORS[0], '--note-ink': ink }}><input autoFocus aria-label="Note title" maxLength={255} value={draft.title || ''} onChange={event => setDraft(value => ({ ...value, title: event.target.value }))} placeholder="Give this thought a title…" className="note-title-input"/><div ref={contentRef} className={`note-editor-content ${editor.isEmpty ? 'is-empty' : ''}`}><EditorContent editor={editor}/></div>{formatting?.image && <div className="selected-image-actions"><span>Image selected</span><button type="button" onMouseDown={event => event.preventDefault()} onClick={() => editor.chain().focus().deleteSelection().run()}><Trash2 size={14}/> Remove image</button></div>}</div>
     <footer className="note-editor-footer"><div className="editor-note-options">
       <div className="toolbar-menu"> <button type="button" data-menu-trigger aria-label="Note background color" aria-expanded={menu === 'noteColor'} onClick={() => toggleMenu('noteColor')} className="note-editor-control"><span className="note-color-preview" style={{ background: draft.color || COLORS[0] }}/><span>Note color</span><ChevronDown size={12}/></button>{menu === 'noteColor' && <div className="editor-popover note-color-menu"><ColorPicker label="Note color" colors={NOTE_COLORS} value={draft.color || COLORS[0]} onChange={color => setDraft(value => ({ ...value, color }))} onPreset={() => setMenu(null)}/></div>}</div>
-      <div className="toolbar-menu"><button type="button" data-menu-trigger aria-label="Category" aria-expanded={menu === 'category'} onClick={() => toggleMenu('category')} className="note-editor-control"><Grid2X2 size={14}/><span>{selectedCategory?.name || 'No category'}</span><ChevronDown size={12}/></button>{menu === 'category' && <div className="editor-popover note-category-menu"><strong>Organize this thought</strong><button type="button" onClick={() => { setDraft(value => ({ ...value, category_id: null })); setMenu(null) }} className={`note-category-option ${!selectedCategory ? 'active' : ''}`}>No category{!selectedCategory && <Check size={13}/>}</button>{categories.map(category => <div key={category.id} className="note-category-option-row"><button type="button" onClick={() => { setDraft(value => ({ ...value, category_id: category.id })); setMenu(null) }} className={`note-category-option ${String(selectedCategory?.id) === String(category.id) ? 'active' : ''}`}>{category.name}{String(selectedCategory?.id) === String(category.id) && <Check size={13}/>}</button><button type="button" onClick={async () => { if (await onDeleteCategory(category)) { setDraft(value => String(value.category_id) === String(category.id) ? { ...value, category_id: null } : value); setMenu(null) } }} className="note-category-delete-button" title={`Delete ${category.name}`} aria-label={`Delete ${category.name}`}><Trash2 size={13}/></button></div>)}</div>}</div>
+      <div className="toolbar-menu"><button type="button" data-menu-trigger aria-label="Category" aria-expanded={menu === 'category'} onClick={() => toggleMenu('category')} className="note-editor-control"><Grid2X2 size={14}/><span>{selectedCategory?.name || 'No category'}</span><ChevronDown size={12}/></button>{menu === 'category' && <div className="editor-popover note-category-menu"><strong>Organize this thought</strong><button type="button" onClick={() => { setDraft(value => ({ ...value, category_id: null })); setMenu(null) }} className={`note-category-option ${!selectedCategory ? 'active' : ''}`}>No category{!selectedCategory && <Check size={13}/>}</button>{categories.map(category => <div key={category.id} className="note-category-option-row"><button type="button" onClick={() => { setDraft(value => ({ ...value, category_id: category.id })); setMenu(null) }} className={`note-category-option ${String(selectedCategory?.id) === String(category.id) ? 'active' : ''}`}>{category.name}{String(selectedCategory?.id) === String(category.id) && <Check size={13}/>}</button><button type="button" onClick={() => removeCategory(category)} disabled={saving || finishing || deletingCategory} className="note-category-delete-button" title={`Delete ${category.name}`} aria-label={`Delete ${category.name}`}><Trash2 size={13}/></button></div>)}</div>}</div>
       <button type="button" aria-label={archived ? 'Restore note' : 'Archive note'} aria-pressed={archived} onClick={() => setDraft(value => ({ ...value, is_archived: !archived }))} className={`note-editor-control archive-editor-button ${archived ? 'active' : ''}`}>{archived ? <ArchiveRestore size={15}/> : <Archive size={15}/>}</button>
-    </div><div className="editor-save-options"><button onClick={onClose} disabled={saving || imageBusy} className="secondary-button">Cancel</button><button data-save-note onClick={submit} disabled={saving || imageBusy} className="primary-button"><Check size={16}/>{saving ? 'Saving…' : 'Save note'}</button></div></footer>
-    <div className="editor-hint"><span>{editor.state.doc.textContent.trim() ? editor.state.doc.textContent.trim().split(/\s+/).length : 0} words</span><span>Make it yours. One thought at a time.</span><span>⌘ / Ctrl + Enter to save</span></div>
+    </div><div className="editor-save-options"><button onClick={() => finishEditing()} disabled={finishing || paused} className="secondary-button">{autosave ? 'Close' : 'Cancel'}</button><button data-save-note onClick={() => finishEditing(true)} disabled={finishing || paused} className="primary-button"><Check size={16}/>Save note</button></div></footer>
+    <div className="editor-hint">
+      <div className="editor-autosave"><label><input type="checkbox" checked={autosave} disabled={finishing} onChange={event => onAutosaveChange(event.target.checked)}/> Autosave</label><span role="status">{saveStatus}</span></div>
+      <span>{editor.state.doc.textContent.trim() ? editor.state.doc.textContent.trim().split(/\s+/).length : 0} words</span>
+      <span>⌘ / Ctrl + Enter to save</span>
+    </div>
   </section></div>
 }
 
