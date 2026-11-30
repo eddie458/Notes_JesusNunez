@@ -2,6 +2,9 @@
 
 Live app: https://notes.jesusnunez.top
 
+The November 23, 2026 update deployed autosave and the note editor's
+outside-click behavior from the working tree.
+
 Commit `c921a91` was deployed on November 5, 2026, using Hostinger File Manager.
 It updated only the built frontend, so formatting inside code blocks and quotes
 survives reopening a note. The October 29, 2026 update deployed commit
@@ -23,6 +26,8 @@ Website directory/
 │   └── notes/                    Copy of the app before the October 29 update
 ├── notes_predeploy_backup_20261105/
 │   └── notes/                    Copy of the app before the November 5 update
+├── notes_predeploy_backup_20261123/
+│   └── notes/                    Copy of the app before the November 23 update
 ├── notes-update.zip              October 8 package; outside public_html
 ├── notes-update-20261029.zip     October 29 package; outside public_html
 ├── notes-frontend-20261105.zip   November 5 package; outside public_html
@@ -103,6 +108,18 @@ assets for rollback. For a frontend-only update, use the frontend archive.
 If an update needs a future database migration, export the database first, test
 the migration on an isolated copy, and apply it before uploading code that needs
 the new schema. Never replace production data with a development database.
+
+## November 23, 2026 update
+
+Hostinger File Manager copied the live app to
+`notes_predeploy_backup_20261123/notes`. The release added
+`index-DwN5hc1E.css` and `index-QGMD2o8T.js`, then replaced `index.html`
+after both assets matched the local build over HTTPS.
+
+The live homepage, `/admin/`, and both bundles matched the local build.
+In a signed-in browser, an empty draft stayed open when the backdrop was
+clicked. Autosave was checked by default and Save note was available.
+The draft was then closed and the note count stayed the same.
 
 ## November 5, 2026 update
 
@@ -197,6 +214,10 @@ The deployment was checked over HTTPS:
 - PHP syntax and the 44 content persistence/sanitization checks passed locally.
 
 ## Rollback
+
+To roll back the November 23 update, copy `index.html` from
+`notes_predeploy_backup_20261123/notes` back into `public_html/notes`.
+The previous hashed assets are still on the server.
 
 To roll back the November 5 update, copy `index.html` from
 `notes_predeploy_backup_20261105/notes` back into `public_html/notes`. The
