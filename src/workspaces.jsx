@@ -1,12 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown, FolderOpen, Pencil, Plus, X } from 'lucide-react'
+import { Folder, FolderOpen, Pencil, Plus, X } from 'lucide-react'
+import { ChoicePicker } from './ChoicePicker'
+
+export function WorkspacePicker({ workspaces, value, onChange }) {
+  const options = workspaces.map(workspace => ({ ...workspace, icon: Folder }))
+  return <ChoicePicker className="workspace-choice" label="Workspace" heading="Choose a workspace"
+    icon={FolderOpen} options={options} value={value} onChange={onChange} placeholder="Opening workspaces…"/>
+}
 
 export function WorkspaceSwitcher({ workspaces, value, onChange, onCreate, onRename }) {
   return <div className="workspace-switcher">
-    <label><span className="workspace-switcher-label">Workspace</span><div className="workspace-choice"><FolderOpen size={19}/><select aria-label="Workspace" value={value ?? ''} disabled={!workspaces.length} onChange={event => onChange(event.target.value)}>
-      {!value && <option value="">Opening workspaces…</option>}
-      {workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
-    </select><ChevronDown size={16}/></div></label>
+    <span className="workspace-switcher-label">Workspace</span>
+    <WorkspacePicker workspaces={workspaces} value={value} onChange={onChange}/>
     <div className="workspace-switcher-actions"><button type="button" disabled={!value} onClick={onCreate}><Plus size={15}/> New workspace</button><button type="button" disabled={!value} onClick={onRename} aria-label="Rename workspace" title="Rename workspace"><Pencil size={15}/></button></div>
   </div>
 }

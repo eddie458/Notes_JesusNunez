@@ -1,6 +1,6 @@
 # Paper Notes
 
-A multi-user notes application built with React, Vite, TipTap, native PHP, and MySQL. Note content is stored only in MySQL. The browser remembers appearance and the last selected workspace, separately for each account.
+A multi-user notes application built with React, Vite, TipTap, native PHP, and MySQL. Note content is stored only in MySQL. The browser remembers the appearance settings and each account’s last selected workspace.
 
 ## Requirements
 
@@ -93,7 +93,7 @@ Use the **Workspace** selector below the logo to switch libraries. All notes, pi
 
 Choose **New workspace** to create another library, or the pencil beside it to rename the current workspace. A note's **Move to workspace** action moves it without changing its content, colors, or pinned/archived status. Its old category is cleared because categories belong to a workspace; choose a category in the destination after moving. New notes and categories are created inside the current workspace.
 
-Choose **Linen**, **Ocean**, **Rose**, or **Midnight** from the color palette menu in the header. Use the arrow keys to browse palettes and Enter to choose one. The selected appearance is remembered on the current browser; notes remain stored in MySQL.
+Use the **Color palette** and **Background** menus in the header to combine any of the ten palettes with any of the nine backgrounds. Choose **Plain** for a solid background. The browser remembers the two choices independently. Use the arrow keys to browse the appearance and workspace menus, Enter to select, and Escape to close.
 
 Grid view arranges notes in responsive masonry columns: short notes take less space, and each column packs independently with consistent spacing. The layout updates when notes change or images load. Pinned notes stay in their own section, and list view remains available.
 

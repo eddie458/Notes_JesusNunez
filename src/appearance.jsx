@@ -1,72 +1,101 @@
-import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
-import { Check, ChevronDown, Palette } from 'lucide-react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Check, Flower2, Palette } from 'lucide-react'
+import { ChoicePicker } from './ChoicePicker'
+import { BACKGROUNDS } from './workspace-backgrounds'
 
 export const THEMES = [
   { id: 'linen', name: 'Linen', description: 'Warm paper & sage', colors: ['#f7f8f2', '#45715b', '#dcccb5'] },
   { id: 'ocean', name: 'Ocean', description: 'Airy blue & slate', colors: ['#f3f7fc', '#3667a3', '#a7c7e9'] },
   { id: 'rose', name: 'Rose', description: 'Soft blush & plum', colors: ['#fcf5f6', '#93566b', '#dfb8c5'] },
-  { id: 'midnight', name: 'Midnight', description: 'Deep ink & lavender', colors: ['#1c202b', '#b6a5ed', '#56617b'] },
+  { id: 'sand', name: 'Sand', description: 'Cream & ochre', colors: ['#faf5ec', '#845820', '#e1c69f'] },
+  { id: 'terracotta', name: 'Terracotta', description: 'Clay & copper', colors: ['#fcf4ef', '#984c38', '#d7a68d'] },
+  { id: 'wisteria', name: 'Wisteria', description: 'Lilac & violet', colors: ['#f8f5fc', '#71529e', '#cbbae1'] },
+  { id: 'sea-glass', name: 'Sea Glass', description: 'Seafoam & teal', colors: ['#f1faf8', '#176c62', '#97cbbd'] },
+  { id: 'midnight', name: 'Midnight', description: 'Deep ink & lavender', dark: true, colors: ['#1c202b', '#b6a5ed', '#56617b'] },
+  { id: 'forest', name: 'Forest', description: 'Deep pine & fern', dark: true, colors: ['#15211c', '#a4ca92', '#54816b'] },
+  { id: 'graphite', name: 'Graphite', description: 'Charcoal & gold', dark: true, colors: ['#1d2023', '#e4be83', '#7c8792'] },
 ]
 const AppearanceContext = createContext(null)
+const THEME_KEY = 'paper-notes-theme'
+const BACKGROUND_KEY = 'paper-notes-background'
+const BACKGROUND_INTENSITY = 1.3
+
+function readPreference(key, options, fallback) {
+  try {
+    const saved = localStorage.getItem(key)
+    return options.some(option => option.id === saved) ? saved : fallback
+  } catch { return fallback }
+}
 
 export function AppearanceProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem('paper-notes-theme')
-      return THEMES.some(item => item.id === saved) ? saved : 'linen'
-    } catch { return 'linen' }
-  })
+  const [theme, setTheme] = useState(() => readPreference(THEME_KEY, THEMES, 'linen'))
+  const [background, setBackground] = useState(() => readPreference(BACKGROUND_KEY, BACKGROUNDS, 'plain'))
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('paper-notes-theme', theme) } catch { /* Preferences are optional. */ }
+    try { localStorage.setItem(THEME_KEY, theme) } catch { /* Preferences are optional. */ }
   }, [theme])
-  return <AppearanceContext.Provider value={{ theme, setTheme }}>{children}</AppearanceContext.Provider>
-}
-
-export function useOutsideDismiss(ref, onDismiss) {
   useEffect(() => {
-    const pointer = event => { if (ref.current && !ref.current.contains(event.target)) onDismiss() }
-    const key = event => { if (event.key === 'Escape') onDismiss() }
-    document.addEventListener('pointerdown', pointer)
-    document.addEventListener('keydown', key)
-    return () => {
-      document.removeEventListener('pointerdown', pointer)
-      document.removeEventListener('keydown', key)
-    }
-  }, [ref, onDismiss])
+    try { localStorage.setItem(BACKGROUND_KEY, background) } catch { /* Preferences are optional. */ }
+  }, [background])
+  return <AppearanceContext.Provider value={{ theme, setTheme, background, setBackground }}>{children}</AppearanceContext.Provider>
 }
 
-export function ThemePicker() {
+export function ThemePicker({ showCaption = false }) {
   const { theme, setTheme } = useContext(AppearanceContext)
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  const triggerRef = useRef(null)
-  const menuId = useId()
-  useOutsideDismiss(ref, () => setOpen(false))
-  useEffect(() => {
-    if (open) ref.current?.querySelector('[role="menuitemradio"][aria-checked="true"]')?.focus()
-  }, [open])
-  const selected = THEMES.find(item => item.id === theme)
-  const closeMenu = () => { setOpen(false); triggerRef.current?.focus() }
-  const menuKeys = event => {
-    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeMenu(); return }
-    if (event.key === 'Tab') { setOpen(false); return }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    event.preventDefault()
-    const items = [...ref.current.querySelectorAll('[role="menuitemradio"]')]
-    const index = items.indexOf(document.activeElement)
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-    items[next]?.focus()
-  }
-  const options = <div className="theme-options">{THEMES.map(item => <button key={item.id} type="button" role="menuitemradio" tabIndex={-1} className={`theme-option ${theme === item.id ? 'active' : ''}`} aria-label={`${item.name} theme`} aria-checked={theme === item.id} onClick={() => { setTheme(item.id); closeMenu() }}>
-    <span className="theme-preview" style={{ background: item.colors[0] }}><i style={{ background: item.colors[1] }}/><i style={{ background: item.colors[2] }}/></span>
-    <span><strong>{item.name}</strong><small>{item.description}</small></span>{theme === item.id && <Check size={18}/>}
-  </button>)}</div>
-  return <div className="theme-picker" ref={ref}>
-    <button ref={triggerRef} type="button" className="header-action" aria-label="Change color palette" aria-haspopup="menu" aria-controls={open ? menuId : undefined} aria-expanded={open} onClick={() => setOpen(value => !value)} onKeyDown={event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); setOpen(true) } }}>
-      <Palette size={20}/><span>{selected.name}</span><ChevronDown size={16}/>
-    </button>
-    {open && <div id={menuId} role="menu" aria-label="Workspace color palettes" className="theme-popover" onKeyDown={menuKeys}><strong role="presentation">Choose your palette</strong>{options}</div>}
+  return <ChoicePicker className="theme-picker" label="Change color palette" heading="Choose your palette"
+    caption={showCaption ? 'Color palette' : undefined} icon={Palette}
+    options={THEMES} value={theme} onChange={setTheme}/>
+}
+
+export function AppearanceControls() {
+  const { background, setBackground } = useContext(AppearanceContext)
+  return <div className="appearance-controls" role="group" aria-label="Workspace appearance">
+    <ThemePicker showCaption/>
+    <ChoicePicker className="background-picker" label="Change background" heading="Choose a background"
+      caption="Background" icon={Flower2} options={BACKGROUNDS} value={background} onChange={setBackground}/>
+  </div>
+}
+
+export function WorkspaceBackground() {
+  const { theme, background } = useContext(AppearanceContext)
+  const canvasRef = useRef(null)
+  const palette = THEMES.find(option => option.id === theme)
+  const pattern = BACKGROUNDS.find(option => option.id === background)
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+    if (!context) return
+    const colors = { accent: palette.colors[1], wash: palette.colors[2], dark: Boolean(palette.dark) }
+    let frame = null
+    function paint() {
+      frame = null
+      const { clientWidth: width, clientHeight: height } = canvas
+      if (!width || !height) return
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width, height))
+      canvas.width = Math.max(1, Math.round(width * ratio))
+      canvas.height = Math.max(1, Math.round(height * ratio))
+      context.scale(ratio, ratio)
+      context.lineJoin = context.lineCap = 'round'
+      pattern.draw(context, width, height, colors)
+    }
+    function schedule() {
+      if (frame === null) frame = requestAnimationFrame(paint)
+    }
+    paint()
+    const observer = new ResizeObserver(schedule)
+    observer.observe(canvas)
+    window.addEventListener('resize', schedule)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', schedule)
+      if (frame !== null) cancelAnimationFrame(frame)
+    }
+  }, [palette, pattern])
+
+  if (!pattern.draw) return null
+  return <div className="workspace-art" aria-hidden="true">
+    <canvas ref={canvasRef} style={{ opacity: pattern.opacity * BACKGROUND_INTENSITY }}/>
   </div>
 }
 
