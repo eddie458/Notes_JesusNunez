@@ -2,8 +2,11 @@
 
 Live app: https://notes.jesusnunez.top
 
-The November 23, 2026 update deployed autosave and the note editor's
-outside-click behavior from the working tree.
+The December 2, 2026 update deployed commit `b5b41dc`, which replaced the
+workspace backgrounds with Plain and six floral backgrounds. Commit `b4e8842`,
+which added the workspace backgrounds and appearance menus, went live on
+December 1. The November 23, 2026 update deployed autosave and the note
+editor's outside-click behavior from the working tree.
 
 Commit `c921a91` was deployed on November 5, 2026, using Hostinger File Manager.
 It updated only the built frontend, so formatting inside code blocks and quotes
@@ -28,9 +31,14 @@ Website directory/
 │   └── notes/                    Copy of the app before the November 5 update
 ├── notes_predeploy_backup_20261123/
 │   └── notes/                    Copy of the app before the November 23 update
+├── notes_predeploy_backup_20261201/
+│   └── notes/                    Copy of the app before the December 1 update
+├── notes_predeploy_backup_20261202/
+│   └── notes/                    Copy of the app before the December 2 update
 ├── notes-update.zip              October 8 package; outside public_html
 ├── notes-update-20261029.zip     October 29 package; outside public_html
 ├── notes-frontend-20261105.zip   November 5 package; outside public_html
+├── notes-frontend-20261202.zip   December 2 package; outside public_html
 └── public_html/
     └── notes/                    notes.jesusnunez.top document root
         ├── index.html
@@ -108,6 +116,47 @@ assets for rollback. For a frontend-only update, use the frontend archive.
 If an update needs a future database migration, export the database first, test
 the migration on an isolated copy, and apply it before uploading code that needs
 the new schema. Never replace production data with a development database.
+
+## December 2, 2026 update
+
+This frontend-only update deployed commit `b5b41dc` from `notes-frontend.zip`,
+uploaded as `notes-frontend-20261202.zip`. It replaced `index.html` and added
+the hashed assets `index-CnOU7Sw8.js` and `index-CH578XvX.css`. The API, routing
+rules, favicons, and database were unchanged.
+
+The Background menu now offers Plain and six floral backgrounds: Tulips,
+Strawberries, Forget-me-not, Wisteria, Lily Bells, and Sunflowers. The eight
+earlier backgrounds were removed, and a browser that remembered one of them
+opens as Plain.
+
+The deployment was checked:
+
+- Locally, a second build of the commit produced identical assets, and the
+  bundle contained none of the removed backgrounds.
+- The backup had the same 45 files and 13,305,530 bytes as the live directory,
+  and 27 of them, including `api/config.php` and the live bundles, had matching
+  SHA-256 hashes.
+- The uploaded archive matched the local package's SHA-256. After extraction,
+  all six frontend files in the manifest matched, every `api/` file, including
+  `config.php`, matched the backup, and `public_html/notes` held 47 files: the
+  previous 45 plus the two new assets.
+- Over HTTPS, the HTML, both new hashed assets, and both favicons matched the
+  release bytes, and the previous assets remained available. `/admin/` served
+  the built frontend. A signed-in browser loaded the new bundle, and its
+  Background menu listed Plain and the six floral backgrounds.
+- Requests without authentication returned 401. Direct requests for
+  `api/config.php`, the other includes, `api/schema.sql`,
+  `api/migrate-multi-user.sql`, both `.htaccess` files, `_Backup`, and the
+  `assets/` directory listing returned 403. HTTP redirected to HTTPS.
+- Editing and saving real notes were not tested during the deployment.
+
+## December 1, 2026 update
+
+Commit `b4e8842` added the workspace backgrounds and appearance menus. Its
+deployment was not recorded at the time. On December 2 the server held its
+backup in `notes_predeploy_backup_20261201/notes`, and `index.html` loaded the
+hashed assets `index-CrN9gQg2.js` and `index-Dg8StNdM.css`, which matched the
+commit's build over HTTPS.
 
 ## November 23, 2026 update
 
@@ -214,6 +263,15 @@ The deployment was checked over HTTPS:
 - PHP syntax and the 44 content persistence/sanitization checks passed locally.
 
 ## Rollback
+
+To roll back the December 2 update, copy `index.html` from
+`notes_predeploy_backup_20261202/notes` back into `public_html/notes`. The
+previous hashed assets are still on the server. Browsers that chose a floral
+background open as Plain.
+
+To roll back the December 1 update, copy `index.html` from
+`notes_predeploy_backup_20261201/notes` back into `public_html/notes`. The
+November 23 assets are still on the server.
 
 To roll back the November 23 update, copy `index.html` from
 `notes_predeploy_backup_20261123/notes` back into `public_html/notes`.
