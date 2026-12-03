@@ -35,6 +35,7 @@ export function AppearanceProvider({ children }) {
     try { localStorage.setItem(THEME_KEY, theme) } catch { /* Preferences are optional. */ }
   }, [theme])
   useEffect(() => {
+    document.documentElement.dataset.background = background
     try { localStorage.setItem(BACKGROUND_KEY, background) } catch { /* Preferences are optional. */ }
   }, [background])
   return <AppearanceContext.Provider value={{ theme, setTheme, background, setBackground }}>{children}</AppearanceContext.Provider>
@@ -66,7 +67,7 @@ export function WorkspaceBackground() {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
     if (!context) return
-    const colors = { accent: palette.colors[1], wash: palette.colors[2], dark: Boolean(palette.dark) }
+    const options = { dark: Boolean(palette.dark) }
     let frame = null
     function paint() {
       frame = null
@@ -77,7 +78,7 @@ export function WorkspaceBackground() {
       canvas.height = Math.max(1, Math.round(height * ratio))
       context.scale(ratio, ratio)
       context.lineJoin = context.lineCap = 'round'
-      pattern.draw(context, width, height, colors)
+      pattern.draw(context, width, height, options)
     }
     function schedule() {
       if (frame === null) frame = requestAnimationFrame(paint)
