@@ -1,0 +1,26 @@
+/* Self-hosted theme fonts (latin, SIL Open Font License 1.1). Browsers download only the faces the active theme uses. */
+@font-face { font-family:"Baloo 2"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/baloo-2.woff2") format("woff2"); }
+@font-face { font-family:"Bodoni Moda"; font-style:italic; font-weight:400 900; font-display:swap; src:url("/fonts/bodoni-moda-italic.woff2") format("woff2"); }
+@font-face { font-family:"Bodoni Moda"; font-style:normal; font-weight:400 900; font-display:swap; src:url("/fonts/bodoni-moda.woff2") format("woff2"); }
+@font-face { font-family:"Caveat"; font-style:normal; font-weight:500 700; font-display:swap; src:url("/fonts/caveat.woff2") format("woff2"); }
+@font-face { font-family:"Cormorant Garamond"; font-style:italic; font-weight:500 700; font-display:swap; src:url("/fonts/cormorant-garamond-italic.woff2") format("woff2"); }
+@font-face { font-family:"Cormorant Garamond"; font-style:normal; font-weight:500 700; font-display:swap; src:url("/fonts/cormorant-garamond.woff2") format("woff2"); }
+@font-face { font-family:"DM Serif Display"; font-style:italic; font-weight:400; font-display:swap; src:url("/fonts/dm-serif-display-italic.woff2") format("woff2"); }
+@font-face { font-family:"DM Serif Display"; font-style:normal; font-weight:400; font-display:swap; src:url("/fonts/dm-serif-display.woff2") format("woff2"); }
+@font-face { font-family:"Dancing Script"; font-style:normal; font-weight:500 700; font-display:swap; src:url("/fonts/dancing-script.woff2") format("woff2"); }
+@font-face { font-family:"Figtree"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/figtree.woff2") format("woff2"); }
+@font-face { font-family:"Fraunces"; font-style:italic; font-weight:400 700; font-display:swap; src:url("/fonts/fraunces-italic.woff2") format("woff2"); }
+@font-face { font-family:"Fraunces"; font-style:normal; font-weight:400 700; font-display:swap; src:url("/fonts/fraunces.woff2") format("woff2"); }
+@font-face { font-family:"Fredoka"; font-style:normal; font-weight:400 700; font-stretch:100%; font-display:swap; src:url("/fonts/fredoka.woff2") format("woff2"); }
+@font-face { font-family:"Grandstander"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/grandstander.woff2") format("woff2"); }
+@font-face { font-family:"Manrope"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/manrope.woff2") format("woff2"); }
+@font-face { font-family:"Mulish"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/mulish.woff2") format("woff2"); }
+@font-face { font-family:"Nunito"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/nunito.woff2") format("woff2"); }
+@font-face { font-family:"Nunito Sans"; font-style:normal; font-weight:400 800; font-stretch:100%; font-display:swap; src:url("/fonts/nunito-sans.woff2") format("woff2"); }
+@font-face { font-family:"Outfit"; font-style:normal; font-weight:400 700; font-display:swap; src:url("/fonts/outfit.woff2") format("woff2"); }
+@font-face { font-family:"Patrick Hand"; font-style:normal; font-weight:400; font-display:swap; src:url("/fonts/patrick-hand.woff2") format("woff2"); }
+@font-face { font-family:"Playfair Display"; font-style:italic; font-weight:400 800; font-display:swap; src:url("/fonts/playfair-display-italic.woff2") format("woff2"); }
+@font-face { font-family:"Playfair Display"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/playfair-display.woff2") format("woff2"); }
+@font-face { font-family:"Quicksand"; font-style:normal; font-weight:400 700; font-display:swap; src:url("/fonts/quicksand.woff2") format("woff2"); }
+@font-face { font-family:"Varela Round"; font-style:normal; font-weight:400; font-display:swap; src:url("/fonts/varela-round.woff2") format("woff2"); }
+@font-face { font-family:"Young Serif"; font-style:normal; font-weight:400; font-display:swap; src:url("/fonts/young-serif.woff2") format("woff2"); }

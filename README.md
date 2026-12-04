@@ -93,7 +93,14 @@ Use the **Workspace** selector below the logo to switch libraries. All notes, pi
 
 Choose **New workspace** to create another library, or the pencil beside it to rename the current workspace. A note's **Move to workspace** action moves it without changing its content, colors, or pinned/archived status. Its old category is cleared because categories belong to a workspace; choose a category in the destination after moving. New notes and categories are created inside the current workspace.
 
-Use the **Color palette** and **Background** menus in the header to combine any of the ten palettes with one of six floral backgrounds (Tulips, Strawberries, Forget-me-not, Wisteria, Lily Bells, and Sunflowers), or choose **Plain** for a solid background. Each floral grows in the header's right corner and the sidebar's lower corner, where notes rarely cover it, and stays in place while you scroll. The sidebar opens toward the bottom so the artwork shows through; on phones the artwork sits just below the header. The browser remembers the two choices independently, and a remembered background that is no longer offered opens as Plain. Use the arrow keys to browse the appearance and workspace menus, Enter to select, and Escape to close.
+Use the **Theme** menu in the header to restyle the app. Its twelve themes come in four groups of three:
+
+- **Blossom Journal** (Rose Garden, Lavender Fields, Buttercup Meadow): stationery details such as washi tape, pressed-flower marks, and handwritten headings.
+- **Sweet Shop** (Strawberry Milk, Mint Chip, Blueberry Soda): bubbly outlined cards, stickers on pinned notes, and gingham, chip, or bubble patterns.
+- **Dreamy Glass** (Peach Blossom, Moonlit Garden, Seafoam Pearl): frosted glass, soft aurora light, and sparkles. Moonlit Garden is dark.
+- **Classic** (Linen, Ocean, Lavender): the original layout with only the colors changing.
+
+Each styled theme has its own font pairing and also restyles the sign-in and admin pages. The fonts are self-hosted in `public/fonts` under the SIL Open Font License 1.1 (see `public/fonts/LICENSE.txt`), and the browser downloads only the fonts the current theme uses. The browser remembers the chosen theme; a remembered theme that is no longer offered opens as Linen. Use the arrow keys to browse the theme and workspace menus, Enter to select, and Escape to close.
 
 Grid view arranges notes in responsive masonry columns: short notes take less space, and each column packs independently with consistent spacing. The layout updates when notes change or images load. Pinned notes stay in their own section, and list view remains available.
 

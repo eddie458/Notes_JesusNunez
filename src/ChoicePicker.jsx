@@ -13,6 +13,13 @@ export function ChoicePicker({
   const valueId = useId()
   const selected = options.find(option => String(option.id) === String(value))
   const disabled = options.length === 0
+  // Consecutive options that share a `group` are listed under that group's label.
+  const groups = options.reduce((list, option) => {
+    const last = list.at(-1)
+    if (last && last.name === option.group) last.options.push(option)
+    else list.push({ name: option.group, options: [option] })
+    return list
+  }, [])
 
   useEffect(() => {
     if (!open || disabled) return
@@ -29,6 +36,19 @@ export function ChoicePicker({
   function closeMenu() {
     setOpen(false)
     triggerRef.current?.focus()
+  }
+
+  function renderOption(option) {
+    const active = option === selected
+    const OptionIcon = option.icon
+    return <button type="button" key={option.id} role="menuitemradio" aria-checked={active}
+      tabIndex={-1} className="choice-option" onClick={() => { closeMenu(); onChange(option.id) }}>
+      {option.colors ? <span className="theme-preview" aria-hidden="true" style={{ background: option.colors[0] }}>
+        <i style={{ background: option.colors[1] }}/><i style={{ background: option.colors[2] }}/>
+      </span> : OptionIcon && <span className="choice-option-icon" aria-hidden="true"><OptionIcon size={16}/></span>}
+      <span className="choice-option-text"><strong>{option.name}</strong>{option.description && <small>{option.description}</small>}</span>
+      {active && <Check size={17} className="choice-check" aria-hidden="true"/>}
+    </button>
   }
 
   function handleKeys(event) {
@@ -74,19 +94,11 @@ export function ChoicePicker({
     </button>
     {open && !disabled && <div className="choice-menu" id={menuId} ref={menuRef} role="menu" aria-label={heading}>
       <strong role="presentation">{heading}</strong>
-      <div className="choice-items" role="presentation" style={{ '--choice-rows': Math.ceil(options.length / 2) }}>
-        {options.map(option => {
-          const active = option === selected
-          const OptionIcon = option.icon
-          return <button type="button" key={option.id} role="menuitemradio" aria-checked={active}
-            tabIndex={-1} className="choice-option" onClick={() => { closeMenu(); onChange(option.id) }}>
-            {option.colors ? <span className="theme-preview" aria-hidden="true" style={{ background: option.colors[0] }}>
-              <i style={{ background: option.colors[1] }}/><i style={{ background: option.colors[2] }}/>
-            </span> : OptionIcon && <span className="choice-option-icon" aria-hidden="true"><OptionIcon size={16}/></span>}
-            <span className="choice-option-text"><strong>{option.name}</strong>{option.description && <small>{option.description}</small>}</span>
-            {active && <Check size={17} className="choice-check" aria-hidden="true"/>}
-          </button>
-        })}
+      <div className="choice-items" role="presentation">
+        {groups[0]?.name ? groups.map(group => <div key={group.name} className="choice-group" role="group" aria-label={group.name}>
+          <span className="choice-group-label" aria-hidden="true">{group.name}</span>
+          <div className="choice-group-items" role="presentation">{group.options.map(renderOption)}</div>
+        </div>) : options.map(renderOption)}
       </div>
     </div>}
   </div>

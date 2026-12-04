@@ -1,24 +1,24 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Check, Flower2, Palette } from 'lucide-react'
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
+import { Check, Palette } from 'lucide-react'
 import { ChoicePicker } from './ChoicePicker'
-import { BACKGROUNDS } from './workspace-backgrounds'
 
+// Themes with a look restyle the whole app (themes.css); classic themes only change the palette.
 export const THEMES = [
-  { id: 'linen', name: 'Linen', description: 'Warm paper & sage', colors: ['#f7f8f2', '#45715b', '#dcccb5'] },
-  { id: 'ocean', name: 'Ocean', description: 'Airy blue & slate', colors: ['#f3f7fc', '#3667a3', '#a7c7e9'] },
-  { id: 'rose', name: 'Rose', description: 'Soft blush & plum', colors: ['#fcf5f6', '#93566b', '#dfb8c5'] },
-  { id: 'sand', name: 'Sand', description: 'Cream & ochre', colors: ['#faf5ec', '#845820', '#e1c69f'] },
-  { id: 'terracotta', name: 'Terracotta', description: 'Clay & copper', colors: ['#fcf4ef', '#984c38', '#d7a68d'] },
-  { id: 'wisteria', name: 'Wisteria', description: 'Lilac & violet', colors: ['#f8f5fc', '#71529e', '#cbbae1'] },
-  { id: 'sea-glass', name: 'Sea Glass', description: 'Seafoam & teal', colors: ['#f1faf8', '#176c62', '#97cbbd'] },
-  { id: 'midnight', name: 'Midnight', description: 'Deep ink & lavender', dark: true, colors: ['#1c202b', '#b6a5ed', '#56617b'] },
-  { id: 'forest', name: 'Forest', description: 'Deep pine & fern', dark: true, colors: ['#15211c', '#a4ca92', '#54816b'] },
-  { id: 'graphite', name: 'Graphite', description: 'Charcoal & gold', dark: true, colors: ['#1d2023', '#e4be83', '#7c8792'] },
+  { id: 'rose-garden', name: 'Rose Garden', description: 'Rose, sage & honey', group: 'Blossom Journal', look: 'journal', colors: ['#fff8f5', '#bb4f73', '#8fb08b'] },
+  { id: 'lavender-fields', name: 'Lavender Fields', description: 'Lavender & sage', group: 'Blossom Journal', look: 'journal', colors: ['#fbf8fe', '#7d5db3', '#98b598'] },
+  { id: 'buttercup-meadow', name: 'Buttercup Meadow', description: 'Honey & cornflower', group: 'Blossom Journal', look: 'journal', colors: ['#fffbef', '#a8670a', '#6d8fd6'] },
+  { id: 'strawberry-milk', name: 'Strawberry Milk', description: 'Pink gingham & cherry', group: 'Sweet Shop', look: 'candy', colors: ['#fff4f7', '#d93f6b', '#ffc1d3'] },
+  { id: 'mint-chip', name: 'Mint Chip', description: 'Mint & chocolate chips', group: 'Sweet Shop', look: 'candy', colors: ['#effaf4', '#17825f', '#6b4a3a'] },
+  { id: 'blueberry-soda', name: 'Blueberry Soda', description: 'Periwinkle bubbles', group: 'Sweet Shop', look: 'candy', colors: ['#f1f3ff', '#5b5bd6', '#7fd1e8'] },
+  { id: 'peach-blossom', name: 'Peach Blossom', description: 'Peach & lilac glow', group: 'Dreamy Glass', look: 'dreamy', colors: ['#fff6f4', '#d6466f', '#8f63dd'] },
+  { id: 'moonlit-garden', name: 'Moonlit Garden', description: 'Starry night & pink', group: 'Dreamy Glass', look: 'dreamy', colors: ['#11132b', '#ff9cc8', '#b49cff'] },
+  { id: 'seafoam-pearl', name: 'Seafoam Pearl', description: 'Sea glass & coral', group: 'Dreamy Glass', look: 'dreamy', colors: ['#f3fbf9', '#12877d', '#f59f86'] },
+  { id: 'linen', name: 'Linen', description: 'Warm paper & sage', group: 'Classic', colors: ['#f7f8f2', '#45715b', '#dcccb5'] },
+  { id: 'ocean', name: 'Ocean', description: 'Airy blue & slate', group: 'Classic', colors: ['#f3f7fc', '#3667a3', '#a7c7e9'] },
+  { id: 'lavender', name: 'Lavender', description: 'Lilac & violet', group: 'Classic', colors: ['#f8f5fc', '#71529e', '#cbbae1'] },
 ]
 const AppearanceContext = createContext(null)
 const THEME_KEY = 'paper-notes-theme'
-const BACKGROUND_KEY = 'paper-notes-background'
-const BACKGROUND_INTENSITY = 1.3
 
 function readPreference(key, options, fallback) {
   try {
@@ -29,75 +29,27 @@ function readPreference(key, options, fallback) {
 
 export function AppearanceProvider({ children }) {
   const [theme, setTheme] = useState(() => readPreference(THEME_KEY, THEMES, 'linen'))
-  const [background, setBackground] = useState(() => readPreference(BACKGROUND_KEY, BACKGROUNDS, 'plain'))
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
+  // Layout effects apply the theme before the first paint, so a styled look never flashes the classic layout.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const look = THEMES.find(option => option.id === theme).look
+    root.dataset.theme = theme
+    if (look) root.dataset.look = look
+    else delete root.dataset.look
     try { localStorage.setItem(THEME_KEY, theme) } catch { /* Preferences are optional. */ }
   }, [theme])
-  useEffect(() => {
-    document.documentElement.dataset.background = background
-    try { localStorage.setItem(BACKGROUND_KEY, background) } catch { /* Preferences are optional. */ }
-  }, [background])
-  return <AppearanceContext.Provider value={{ theme, setTheme, background, setBackground }}>{children}</AppearanceContext.Provider>
+  return <AppearanceContext.Provider value={{ theme, setTheme }}>{children}</AppearanceContext.Provider>
 }
 
 export function ThemePicker({ showCaption = false }) {
   const { theme, setTheme } = useContext(AppearanceContext)
-  return <ChoicePicker className="theme-picker" label="Change color palette" heading="Choose your palette"
-    caption={showCaption ? 'Color palette' : undefined} icon={Palette}
+  return <ChoicePicker className="theme-picker" label="Change theme" heading="Choose a theme"
+    caption={showCaption ? 'Theme' : undefined} icon={Palette}
     options={THEMES} value={theme} onChange={setTheme}/>
 }
 
 export function AppearanceControls() {
-  const { background, setBackground } = useContext(AppearanceContext)
-  return <div className="appearance-controls" role="group" aria-label="Workspace appearance">
-    <ThemePicker showCaption/>
-    <ChoicePicker className="background-picker" label="Change background" heading="Choose a background"
-      caption="Background" icon={Flower2} options={BACKGROUNDS} value={background} onChange={setBackground}/>
-  </div>
-}
-
-export function WorkspaceBackground() {
-  const { theme, background } = useContext(AppearanceContext)
-  const canvasRef = useRef(null)
-  const palette = THEMES.find(option => option.id === theme)
-  const pattern = BACKGROUNDS.find(option => option.id === background)
-
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current
-    const context = canvas?.getContext('2d')
-    if (!context) return
-    const options = { dark: Boolean(palette.dark) }
-    let frame = null
-    function paint() {
-      frame = null
-      const { clientWidth: width, clientHeight: height } = canvas
-      if (!width || !height) return
-      const ratio = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width, height))
-      canvas.width = Math.max(1, Math.round(width * ratio))
-      canvas.height = Math.max(1, Math.round(height * ratio))
-      context.scale(ratio, ratio)
-      context.lineJoin = context.lineCap = 'round'
-      pattern.draw(context, width, height, options)
-    }
-    function schedule() {
-      if (frame === null) frame = requestAnimationFrame(paint)
-    }
-    paint()
-    const observer = new ResizeObserver(schedule)
-    observer.observe(canvas)
-    window.addEventListener('resize', schedule)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', schedule)
-      if (frame !== null) cancelAnimationFrame(frame)
-    }
-  }, [palette, pattern])
-
-  if (!pattern.draw) return null
-  return <div className="workspace-art" aria-hidden="true">
-    <canvas ref={canvasRef} style={{ opacity: pattern.opacity * BACKGROUND_INTENSITY }}/>
-  </div>
+  return <div className="appearance-controls"><ThemePicker showCaption/></div>
 }
 
 export function ColorPicker({ label, colors, value, onChange, onPreset }) {

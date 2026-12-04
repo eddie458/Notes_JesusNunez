@@ -17,13 +17,15 @@ import {
   Sparkles, Strikethrough, Table2, TextCursorInput, Trash2, Type, Underline, Undo2, Redo2, UserPlus, Users, X,
 } from 'lucide-react'
 import { adminApi, authApi, categoriesApi, notesApi, workspacesApi } from './api'
-import { AppearanceControls, AppearanceProvider, ColorPicker, ThemePicker, WorkspaceBackground } from './appearance'
+import { AppearanceControls, AppearanceProvider, ColorPicker, ThemePicker } from './appearance'
 import { FormattableCode, FormattableCodeBlock } from './code-formatting'
 import { AlignedTaskItem, FontSize, NoteImage, isImageSource, prepareNoteImage, readableNoteColor } from './editor-extensions'
 import { CategoryDialog, MoveNoteDialog, WorkspaceDialog, WorkspacePicker, WorkspaceSwitcher } from './workspaces'
 import { useChecklistAlignment } from './useChecklistAlignment'
 import { useNoteDraft } from './useNoteDraft'
 import './styles.css'
+import './theme-fonts.css'
+import './themes.css'
 
 const NOTE_COLORS = [
   { name: 'Paper', value: '#fffdf7' },
@@ -473,7 +475,6 @@ function NotesApp({ user, onLogout }) {
         <div className="header-tools"><AppearanceControls/><span className="header-avatar" title={user.display_name}>{(user.display_name || user.email).charAt(0).toUpperCase()}</span></div>
       </header>
       <div className="workspace-content">
-        <WorkspaceBackground/>
         <section className="workspace-intro"><div><p className="eyebrow"><span className="tiny-accent"/>{date}</p><h1>{title}<span className="title-dot">.</span></h1><p className="workspace-subtitle">{selectedView === 'archive' ? 'Tucked away, ready whenever you need them.' : selectedView === 'pinned' ? 'Keep your most important thoughts close.' : `Ideas, plans, and inspiration in ${workspace?.name || 'your workspace'}.`}</p></div><button disabled={!workspaceId || loading} onClick={() => setEditing(newNote)} className="primary-button new-note-button"><Plus size={18}/><span>Create a note</span></button></section>
         {error && <div className="error-banner" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError('')}><X size={16}/></button></div>}
         {notice && <div className="workspace-notice" role="status"><span>{notice.text}</span><button onClick={() => changeWorkspace(notice.workspace.id)}>Open {notice.workspace.name}<ArrowUpRight size={15}/></button><button aria-label="Dismiss notification" onClick={() => setNotice(null)}><X size={16}/></button></div>}
