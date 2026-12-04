@@ -2,8 +2,10 @@
 
 Live app: https://notes.jesusnunez.top
 
-The December 3, 2026 update deployed commit `4794344`, which replaced the ten
-color palettes and the background menu with twelve themes in four styles. The
+The December 3, 2026 header update deployed commit `d7e1c26`, which removed the
+second workspace menu from the header on phones and tablets. Earlier that day,
+the December 3 update deployed commit `4794344`, which replaced the ten color
+palettes and the background menu with twelve themes in four styles. The
 December 2 update deployed commit `b5b41dc`, which offered Plain and six floral
 backgrounds. Commit `b4e8842`, which added the workspace backgrounds and
 appearance menus, went live on December 1. The November 23, 2026 update
@@ -39,11 +41,14 @@ Website directory/
 │   └── notes/                    Copy of the app before the December 2 update
 ├── notes_predeploy_backup_20261203/
 │   └── notes/                    Copy of the app before the December 3 update
+├── notes_predeploy_backup_20261203_header/
+│   └── notes/                    Copy of the app before the December 3 header update
 ├── notes-update.zip              October 8 package; outside public_html
 ├── notes-update-20261029.zip     October 29 package; outside public_html
 ├── notes-frontend-20261105.zip   November 5 package; outside public_html
 ├── notes-frontend-20261202.zip   December 2 package; outside public_html
 ├── notes-frontend-20261203.zip   December 3 package; outside public_html
+├── notes-frontend-20261203-header.zip December 3 header package; outside public_html
 └── public_html/
     └── notes/                    notes.jesusnunez.top document root
         ├── index.html
@@ -124,6 +129,46 @@ assets for rollback. For a frontend-only update, use the frontend archive.
 If an update needs a future database migration, export the database first, test
 the migration on an isolated copy, and apply it before uploading code that needs
 the new schema. Never replace production data with a development database.
+
+## December 3, 2026 header update
+
+This frontend-only update deployed commit `d7e1c26` from `notes-frontend.zip`,
+uploaded as `notes-frontend-20261203-header.zip`. It replaced `index.html` and
+added the hashed assets `index-DHALd2gB.js` and `index-DHZYASyv.css`. The API,
+routing rules, favicons, fonts, theme artwork, and database were unchanged.
+
+Phones and tablets no longer show a second workspace menu in the header. On
+phones, that menu listed blank rows because the rule that hides the page title
+also hid its heading and workspace names. Workspaces are now switched from the
+sidebar on every screen size, and the header shows the workspace name again.
+
+The deployment was checked:
+
+- Locally, a second build of the commit produced identical assets, and the
+  frontend package matched `dist/` file for file. Compared with the previous
+  package, only `index.html` and the two hashed assets changed.
+- The backup had the same 85 files and 15,950,140 bytes as the live directory,
+  and 65 of them, including `api/config.php` and the live bundles, had matching
+  SHA-256 hashes.
+- The uploaded archive matched the local package's SHA-256. After extraction,
+  `index.html`, `.htaccess`, both new assets, and both favicons matched the
+  manifest, and the 36 font and theme files and all 8 `api/` files, including
+  `config.php`, matched the backup. `public_html/notes` held 87 files: the
+  previous 85 plus the two new assets. No file was removed.
+- Over HTTPS, the HTML, both new hashed assets, both favicons, and all 36 font
+  and theme files matched the release bytes. Every font and image the
+  stylesheet references exists, and the assets of the two previous updates
+  remained available. `/admin/` served the built frontend.
+- A signed-in browser loaded the new bundle without failed requests. The page
+  had no header workspace menu, the stylesheet had no rules for it, and the
+  sidebar's workspace menu was present. Phone and tablet layouts were checked
+  locally before release, not on the live site.
+- Requests without authentication returned 401. Direct requests for
+  `api/config.php`, the other includes, `api/schema.sql`,
+  `api/migrate-multi-user.sql`, both `.htaccess` files, `_Backup`, and the
+  `assets/`, `fonts/`, and `themes/` directory listings returned 403. HTTP
+  redirected to HTTPS.
+- Editing and saving real notes were not tested during the deployment.
 
 ## December 3, 2026 update
 
@@ -315,6 +360,11 @@ The deployment was checked over HTTPS:
 - PHP syntax and the 44 content persistence/sanitization checks passed locally.
 
 ## Rollback
+
+To roll back the December 3 header update, copy `index.html` from
+`notes_predeploy_backup_20261203_header/notes` back into `public_html/notes`.
+The previous hashed assets are still on the server, and the header's workspace
+menu returns on phones and tablets.
 
 To roll back the December 3 update, copy `index.html` from
 `notes_predeploy_backup_20261203/notes` back into `public_html/notes`. The
