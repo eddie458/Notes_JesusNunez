@@ -23,7 +23,7 @@ const frontend = path.join(destination, 'frontend')
 const backend = path.join(destination, 'backend')
 await mkdir(frontend)
 await mkdir(backend)
-for (const name of ['index.html', '.htaccess', 'assets', 'paper-notes-favicon.svg', 'paper-notes-favicon.png']) {
+for (const name of ['index.html', '.htaccess', 'assets', 'fonts', 'themes', 'paper-notes-favicon.svg', 'paper-notes-favicon.png']) {
   await cp(path.join(root, 'dist', name), path.join(frontend, name), { recursive: true })
 }
 for (const name of ['index.php', 'Database.php', 'NoteContent.php', 'NoteSession.php', '.htaccess']) {

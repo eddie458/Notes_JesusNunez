@@ -2,11 +2,13 @@
 
 Live app: https://notes.jesusnunez.top
 
-The December 2, 2026 update deployed commit `b5b41dc`, which replaced the
-workspace backgrounds with Plain and six floral backgrounds. Commit `b4e8842`,
-which added the workspace backgrounds and appearance menus, went live on
-December 1. The November 23, 2026 update deployed autosave and the note
-editor's outside-click behavior from the working tree.
+The December 3, 2026 update deployed commit `4794344`, which replaced the ten
+color palettes and the background menu with twelve themes in four styles. The
+December 2 update deployed commit `b5b41dc`, which offered Plain and six floral
+backgrounds. Commit `b4e8842`, which added the workspace backgrounds and
+appearance menus, went live on December 1. The November 23, 2026 update
+deployed autosave and the note editor's outside-click behavior from the
+working tree.
 
 Commit `c921a91` was deployed on November 5, 2026, using Hostinger File Manager.
 It updated only the built frontend, so formatting inside code blocks and quotes
@@ -35,16 +37,21 @@ Website directory/
 │   └── notes/                    Copy of the app before the December 1 update
 ├── notes_predeploy_backup_20261202/
 │   └── notes/                    Copy of the app before the December 2 update
+├── notes_predeploy_backup_20261203/
+│   └── notes/                    Copy of the app before the December 3 update
 ├── notes-update.zip              October 8 package; outside public_html
 ├── notes-update-20261029.zip     October 29 package; outside public_html
 ├── notes-frontend-20261105.zip   November 5 package; outside public_html
 ├── notes-frontend-20261202.zip   December 2 package; outside public_html
+├── notes-frontend-20261203.zip   December 3 package; outside public_html
 └── public_html/
     └── notes/                    notes.jesusnunez.top document root
         ├── index.html
         ├── paper-notes-favicon.svg
         ├── paper-notes-favicon.png
         ├── assets/
+        ├── fonts/                Theme fonts and their license notice
+        ├── themes/               Theme artwork
         ├── .htaccess
         └── api/
             ├── config.php        Existing production configuration, preserved
@@ -95,7 +102,8 @@ node deployment/hostinger/package.mjs /absolute/path/to/new/empty/output-directo
 
 The packaging script checks PHP syntax and creates:
 
-- `notes-frontend.zip`: built frontend files, including routing and favicons.
+- `notes-frontend.zip`: built frontend files, including routing, favicons, and
+  the theme fonts and artwork in `fonts/` and `themes/`.
 - `notes-backend-update.zip`: API implementation and routing rules.
 - `notes-update.zip`: both parts, with backend files under `api/`.
 - `manifest.json`: file sizes and SHA-256 hashes.
@@ -116,6 +124,50 @@ assets for rollback. For a frontend-only update, use the frontend archive.
 If an update needs a future database migration, export the database first, test
 the migration on an isolated copy, and apply it before uploading code that needs
 the new schema. Never replace production data with a development database.
+
+## December 3, 2026 update
+
+This frontend-only update deployed commit `4794344` from `notes-frontend.zip`,
+uploaded as `notes-frontend-20261203.zip`. It replaced `index.html`, added the
+hashed assets `index-C3KrY1GY.js` and `index-DFTNTs64.css`, and added two
+folders: `fonts/`, with 25 self-hosted WOFF2 files and their `LICENSE.txt`
+notice, and `themes/`, with 10 SVG decorations. The API, routing rules,
+favicons, and database were unchanged. Before packaging, the script was
+updated to include both folders; it previously packaged only `index.html`,
+`.htaccess`, `assets/`, and the favicons.
+
+The Theme menu now offers twelve themes in four groups of three: Blossom
+Journal, Sweet Shop, Dreamy Glass, and Classic (Linen, Ocean, and Lavender).
+The background menu, the floral backgrounds, and the other classic palettes
+were removed. A browser that remembered a removed theme opens as Linen.
+
+The deployment was checked:
+
+- Locally, a second build of the commit produced identical assets, and the
+  frontend package matched `dist/` file for file.
+- The backup had the same 47 files and 14,153,104 bytes as the live directory,
+  and 28 of them, including `api/config.php` and the live bundles, had matching
+  SHA-256 hashes.
+- The uploaded archive matched the local package's SHA-256. After extraction,
+  all 42 frontend files in the manifest matched, all 8 `api/` files, including
+  `config.php`, matched the backup, and `public_html/notes` held 85 files: the
+  previous 47 plus the two new assets, 26 files in `fonts/`, and 10 in
+  `themes/`.
+- Over HTTPS, the HTML, both new hashed assets, both favicons, and all 36 font
+  and theme files matched the release bytes. Fonts were served as `font/woff2`
+  and the artwork as `image/svg+xml`. Every font and image the stylesheet
+  references exists, and the previous assets remained available. `/admin/`
+  served the built frontend.
+- A signed-in browser loaded the new bundle without failed requests; its Theme
+  menu listed the four groups, and the background menu was gone. A fresh
+  browser rendered the sign-in page in Rose Garden, Strawberry Milk, and
+  Moonlit Garden with each theme's fonts and artwork.
+- Requests without authentication returned 401. Direct requests for
+  `api/config.php`, the other includes, `api/schema.sql`,
+  `api/migrate-multi-user.sql`, both `.htaccess` files, `_Backup`, and the
+  `assets/`, `fonts/`, and `themes/` directory listings returned 403. HTTP
+  redirected to HTTPS.
+- Editing and saving real notes were not tested during the deployment.
 
 ## December 2, 2026 update
 
@@ -263,6 +315,12 @@ The deployment was checked over HTTPS:
 - PHP syntax and the 44 content persistence/sanitization checks passed locally.
 
 ## Rollback
+
+To roll back the December 3 update, copy `index.html` from
+`notes_predeploy_backup_20261203/notes` back into `public_html/notes`. The
+previous hashed assets are still on the server, and the `fonts/` and `themes/`
+folders can stay. Browsers that chose one of the new themes open as Linen, and
+a background chosen before this update returns.
 
 To roll back the December 2 update, copy `index.html` from
 `notes_predeploy_backup_20261202/notes` back into `public_html/notes`. The
