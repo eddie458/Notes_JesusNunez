@@ -20,7 +20,7 @@ import { adminApi, authApi, categoriesApi, notesApi, workspacesApi } from './api
 import { AppearanceControls, AppearanceProvider, ColorPicker, ThemePicker } from './appearance'
 import { FormattableCode, FormattableCodeBlock } from './code-formatting'
 import { AlignedTaskItem, FontSize, NoteImage, isImageSource, prepareNoteImage, readableNoteColor } from './editor-extensions'
-import { CategoryDialog, MoveNoteDialog, WorkspaceDialog, WorkspacePicker, WorkspaceSwitcher } from './workspaces'
+import { CategoryDialog, MoveNoteDialog, WorkspaceDialog, WorkspaceSwitcher } from './workspaces'
 import { useChecklistAlignment } from './useChecklistAlignment'
 import { useNoteDraft } from './useNoteDraft'
 import './styles.css'
@@ -468,7 +468,6 @@ function NotesApp({ user, onLogout }) {
       <header className="app-header">
         <div className="header-breadcrumb">
           <button className="mobile-menu icon-square" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={20}/></button>
-          <div className="mobile-workspace-picker"><WorkspacePicker workspaces={workspaces} value={workspaceId} onChange={changeWorkspace}/></div>
           <span className="breadcrumb-workspace" title={workspace?.name}>{workspace?.name || 'My workspace'}</span>
           <span className="breadcrumb-slash">/</span><strong>{title}</strong>
         </div>

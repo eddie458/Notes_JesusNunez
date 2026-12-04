@@ -123,7 +123,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:3
 .app-header { position:relative; z-index:12; display:flex; min-height:var(--app-header-height); flex-shrink:0; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--border); padding:0 45px; }
 .header-breadcrumb { display:flex; min-width:0; align-items:center; gap:13px; color:var(--muted); font-size:14px; }.header-breadcrumb strong { overflow:hidden; font-weight:550; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }.breadcrumb-slash { opacity:.45; }
 .breadcrumb-workspace { max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.mobile-workspace-picker { display:none; }
 .header-tools { display:flex; flex-shrink:0; align-items:center; gap:19px; }
 .appearance-controls { position:relative; display:flex; align-items:flex-end; gap:10px; }
 .appearance-controls .choice-picker { position:static; width:146px; }
@@ -268,19 +267,12 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:3
 @media (max-width:600px) { .auth-form input,.admin-form input:not([type="checkbox"]),.hex-input,.image-menu input { font-size:16px; }.hex-input { width:90px; } }
 @media (max-width:850px) { .app-sidebar { visibility:hidden; }.app-sidebar.open { visibility:visible; } }
 @media (max-width:850px) { :root { scrollbar-gutter:auto; } }
-@media (max-width:850px) {
-  .header-breadcrumb .breadcrumb-workspace { display:none; }
-  .mobile-workspace-picker { display:block; min-width:0; max-width:min(190px,33vw); }
-  .mobile-workspace-picker .choice-trigger { min-height:40px; font-size:14px; }
-  .mobile-workspace-picker .choice-menu { left:0; right:auto; max-width:calc(100vw - 72px); }
-}
 @media (max-width:600px) {
   .app-main { --app-header-height:118px; }
   .app-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px 10px; padding:8px 15px; }
   .header-breadcrumb { grid-column:1; grid-row:1; }
   .header-tools { display:contents; }
   .header-avatar { grid-column:2; grid-row:1; }
-  .mobile-workspace-picker { max-width:min(210px,64vw); }
   .appearance-controls { display:grid; grid-column:1/-1; grid-row:2; grid-template-columns:minmax(0,1fr); }
   .appearance-controls .choice-picker { width:auto; }
   .appearance-controls .choice-trigger { min-height:42px; gap:6px; padding-inline:8px; }
