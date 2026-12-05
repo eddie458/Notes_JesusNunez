@@ -2,15 +2,16 @@
 
 Live app: https://notes.jesusnunez.top
 
-The December 3, 2026 header update deployed commit `d7e1c26`, which removed the
-second workspace menu from the header on phones and tablets. Earlier that day,
-the December 3 update deployed commit `4794344`, which replaced the ten color
-palettes and the background menu with twelve themes in four styles. The
-December 2 update deployed commit `b5b41dc`, which offered Plain and six floral
-backgrounds. Commit `b4e8842`, which added the workspace backgrounds and
-appearance menus, went live on December 1. The November 23, 2026 update
-deployed autosave and the note editor's outside-click behavior from the
-working tree.
+The December 5, 2026 update deployed commit `e1f6675`, which added three Studio
+themes: Index, Riso, and Lamplight. The December 3, 2026 header update deployed
+commit `d7e1c26`, which removed the second workspace menu from the header on
+phones and tablets. Earlier that day, the December 3 update deployed commit
+`4794344`, which replaced the ten color palettes and the background menu with
+twelve themes in four styles. The December 2 update deployed commit `b5b41dc`,
+which offered Plain and six floral backgrounds. Commit `b4e8842`, which added
+the workspace backgrounds and appearance menus, went live on December 1. The
+November 23, 2026 update deployed autosave and the note editor's outside-click
+behavior from the working tree.
 
 Commit `c921a91` was deployed on November 5, 2026, using Hostinger File Manager.
 It updated only the built frontend, so formatting inside code blocks and quotes
@@ -43,12 +44,15 @@ Website directory/
 │   └── notes/                    Copy of the app before the December 3 update
 ├── notes_predeploy_backup_20261203_header/
 │   └── notes/                    Copy of the app before the December 3 header update
+├── notes_predeploy_backup_20261205/
+│   └── notes/                    Copy of the app before the December 5 update
 ├── notes-update.zip              October 8 package; outside public_html
 ├── notes-update-20261029.zip     October 29 package; outside public_html
 ├── notes-frontend-20261105.zip   November 5 package; outside public_html
 ├── notes-frontend-20261202.zip   December 2 package; outside public_html
 ├── notes-frontend-20261203.zip   December 3 package; outside public_html
 ├── notes-frontend-20261203-header.zip December 3 header package; outside public_html
+├── notes-frontend-20261205.zip   December 5 package; outside public_html
 └── public_html/
     └── notes/                    notes.jesusnunez.top document root
         ├── index.html
@@ -129,6 +133,51 @@ assets for rollback. For a frontend-only update, use the frontend archive.
 If an update needs a future database migration, export the database first, test
 the migration on an isolated copy, and apply it before uploading code that needs
 the new schema. Never replace production data with a development database.
+
+## December 5, 2026 update
+
+This frontend-only update deployed commit `e1f6675` from `notes-frontend.zip`,
+uploaded as `notes-frontend-20261205.zip`. It replaced `index.html`, added the
+hashed assets `index-BoarlSoM.js` and `index-oK_qgooz.css`, added eight
+self-hosted WOFF2 files to `fonts/`, and added their notices to
+`fonts/LICENSE.txt`. The API, routing rules, favicons, theme artwork, and
+database were unchanged.
+
+The Theme menu now offers fifteen themes in five groups of three. The new
+Studio group sits between Dreamy Glass and Classic: Index, a Swiss-style grid
+with a cobalt accent; Riso, a printed zine with fluorescent inks and halftones;
+and Lamplight, a dark desk where notes are paper sheets under a lamp glow. The
+twelve existing themes are unchanged.
+
+The deployment was checked:
+
+- Locally, a second build of the commit produced identical assets, and the
+  frontend package matched `dist/` file for file. Compared with the previous
+  package, `index.html`, `fonts/LICENSE.txt`, and the hashed assets changed,
+  and the eight new fonts were added.
+- The backup had the same 87 files and 16,822,719 bytes as the live directory,
+  and 66 of them, including `api/config.php` and the live bundles, had matching
+  SHA-256 hashes.
+- The uploaded archive matched the local package's SHA-256. After extraction,
+  all 50 frontend files in the manifest matched, and all 8 `api/` files,
+  including `config.php`, matched the backup. `public_html/notes` held 97
+  files: the previous 87 plus the two new assets and the eight fonts. No file
+  was removed.
+- Over HTTPS, the HTML, both new hashed assets, both favicons, and all 44 font
+  and theme files matched the release bytes, and the new fonts were served as
+  `font/woff2`. Every font and image the stylesheet references exists, and the
+  assets of the two previous updates remained available. `/admin/` served the
+  built frontend.
+- A signed-in browser loaded the new bundle without failed requests, and its
+  Theme menu listed the five groups, including Studio. A fresh browser
+  rendered the sign-in page in Index, Riso, and Lamplight, and each theme
+  loaded only its own fonts.
+- Requests without authentication returned 401. Direct requests for
+  `api/config.php`, the other includes, `api/schema.sql`,
+  `api/migrate-multi-user.sql`, both `.htaccess` files, `_Backup`, and the
+  `assets/`, `fonts/`, and `themes/` directory listings returned 403. HTTP
+  redirected to HTTPS.
+- Editing and saving real notes were not tested during the deployment.
 
 ## December 3, 2026 header update
 
@@ -360,6 +409,12 @@ The deployment was checked over HTTPS:
 - PHP syntax and the 44 content persistence/sanitization checks passed locally.
 
 ## Rollback
+
+To roll back the December 5 update, copy `index.html` from
+`notes_predeploy_backup_20261205/notes` back into `public_html/notes`. The
+previous hashed assets are still on the server, and the new fonts and the
+updated `fonts/LICENSE.txt` can stay. Browsers that chose Index, Riso, or
+Lamplight open as Linen.
 
 To roll back the December 3 header update, copy `index.html` from
 `notes_predeploy_backup_20261203_header/notes` back into `public_html/notes`.
