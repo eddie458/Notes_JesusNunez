@@ -2,6 +2,7 @@
 @font-face { font-family:"Baloo 2"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/baloo-2.woff2") format("woff2"); }
 @font-face { font-family:"Bodoni Moda"; font-style:italic; font-weight:400 900; font-display:swap; src:url("/fonts/bodoni-moda-italic.woff2") format("woff2"); }
 @font-face { font-family:"Bodoni Moda"; font-style:normal; font-weight:400 900; font-display:swap; src:url("/fonts/bodoni-moda.woff2") format("woff2"); }
+@font-face { font-family:"Bricolage Grotesque"; font-style:normal; font-weight:200 800; font-display:swap; src:url("/fonts/bricolage-grotesque.woff2") format("woff2"); }
 @font-face { font-family:"Caveat"; font-style:normal; font-weight:500 700; font-display:swap; src:url("/fonts/caveat.woff2") format("woff2"); }
 @font-face { font-family:"Cormorant Garamond"; font-style:italic; font-weight:500 700; font-display:swap; src:url("/fonts/cormorant-garamond-italic.woff2") format("woff2"); }
 @font-face { font-family:"Cormorant Garamond"; font-style:normal; font-weight:500 700; font-display:swap; src:url("/fonts/cormorant-garamond.woff2") format("woff2"); }
@@ -12,9 +13,16 @@
 @font-face { font-family:"Fraunces"; font-style:italic; font-weight:400 700; font-display:swap; src:url("/fonts/fraunces-italic.woff2") format("woff2"); }
 @font-face { font-family:"Fraunces"; font-style:normal; font-weight:400 700; font-display:swap; src:url("/fonts/fraunces.woff2") format("woff2"); }
 @font-face { font-family:"Fredoka"; font-style:normal; font-weight:400 700; font-stretch:100%; font-display:swap; src:url("/fonts/fredoka.woff2") format("woff2"); }
+@font-face { font-family:"Geist"; font-style:normal; font-weight:100 900; font-display:swap; src:url("/fonts/geist.woff2") format("woff2"); }
+@font-face { font-family:"Geist Mono"; font-style:normal; font-weight:100 900; font-display:swap; src:url("/fonts/geist-mono.woff2") format("woff2"); }
 @font-face { font-family:"Grandstander"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/grandstander.woff2") format("woff2"); }
+@font-face { font-family:"Instrument Sans"; font-style:normal; font-weight:400 700; font-display:swap; src:url("/fonts/instrument-sans.woff2") format("woff2"); }
+@font-face { font-family:"Inter Tight"; font-style:normal; font-weight:100 900; font-display:swap; src:url("/fonts/inter-tight.woff2") format("woff2"); }
+@font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:100 800; font-display:swap; src:url("/fonts/jetbrains-mono.woff2") format("woff2"); }
 @font-face { font-family:"Manrope"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/manrope.woff2") format("woff2"); }
 @font-face { font-family:"Mulish"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/mulish.woff2") format("woff2"); }
+@font-face { font-family:"Newsreader"; font-style:italic; font-weight:200 800; font-display:swap; src:url("/fonts/newsreader-italic.woff2") format("woff2"); }
+@font-face { font-family:"Newsreader"; font-style:normal; font-weight:200 800; font-display:swap; src:url("/fonts/newsreader.woff2") format("woff2"); }
 @font-face { font-family:"Nunito"; font-style:normal; font-weight:400 800; font-display:swap; src:url("/fonts/nunito.woff2") format("woff2"); }
 @font-face { font-family:"Nunito Sans"; font-style:normal; font-weight:400 800; font-stretch:100%; font-display:swap; src:url("/fonts/nunito-sans.woff2") format("woff2"); }
 @font-face { font-family:"Outfit"; font-style:normal; font-weight:400 700; font-display:swap; src:url("/fonts/outfit.woff2") format("woff2"); }

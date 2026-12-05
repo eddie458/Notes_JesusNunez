@@ -93,11 +93,12 @@ Use the **Workspace** selector below the logo to switch libraries. All notes, pi
 
 Choose **New workspace** to create another library, or the pencil beside it to rename the current workspace. A note's **Move to workspace** action moves it without changing its content, colors, or pinned/archived status. Its old category is cleared because categories belong to a workspace; choose a category in the destination after moving. New notes and categories are created inside the current workspace.
 
-Use the **Theme** menu in the header to restyle the app. Its twelve themes come in four groups of three:
+Use the **Theme** menu in the header to restyle the app. Its fifteen themes come in five groups of three:
 
 - **Blossom Journal** (Rose Garden, Lavender Fields, Buttercup Meadow): stationery details such as washi tape, pressed-flower marks, and handwritten headings.
 - **Sweet Shop** (Strawberry Milk, Mint Chip, Blueberry Soda): bubbly outlined cards, stickers on pinned notes, and gingham, chip, or bubble patterns.
 - **Dreamy Glass** (Peach Blossom, Moonlit Garden, Seafoam Pearl): frosted glass, soft aurora light, and sparkles. Moonlit Garden is dark.
+- **Studio** (Index, Riso, Lamplight): three separate looks. Index is a Swiss-style grid with hairline black rules, monospaced labels, and a cobalt accent. Riso is a printed zine with fluorescent inks, halftone dots, and tilted pinned notes. Lamplight is dark: notes are paper sheets under a warm lamp glow, with brass pins on pinned notes.
 - **Classic** (Linen, Ocean, Lavender): the original layout with only the colors changing.
 
 Each styled theme has its own font pairing and also restyles the sign-in and admin pages. The fonts are self-hosted in `public/fonts` under the SIL Open Font License 1.1 (see `public/fonts/LICENSE.txt`), and the browser downloads only the fonts the current theme uses. The browser remembers the chosen theme; a remembered theme that is no longer offered opens as Linen. Use the arrow keys to browse the theme and workspace menus, Enter to select, and Escape to close.
